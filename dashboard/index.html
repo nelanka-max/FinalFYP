@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Polysack Automation - Web Operation Cockpit</title>
+    <!-- Modern geometry fonts from Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Share+Tech+Mono&display=swap"
+        rel="stylesheet">
+    <!-- Chart.js for data visualization -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- PRE-LOADER BOOT SCREEN -->
+    <div id="preloader-overlay">
+        <div class="preloader-content">
+            <div class="preloader-spinner-wrap">
+                <svg class="preloader-svg" viewBox="0 0 100 100">
+                    <circle class="loader-bg" cx="50" cy="50" r="45"></circle>
+                    <circle class="loader-accent" cx="50" cy="50" r="45"></circle>
+                </svg>
+                <div class="preloader-logo-inner">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" stroke-linecap="round"
+                            stroke-linejoin="round" />
+                    </svg>
+                </div>
+            </div>
+            <div class="preloader-text-group">
+                <span class="preloader-brand">POLYSACK AUTOMATION</span>
+                <span class="preloader-sub">SYSTEM ENGINE INITIALIZING</span>
+            </div>
+            <div class="preloader-progress-wrap">
+                <div class="preloader-progress-bar" id="preloader-progress"></div>
+            </div>
+            <p class="preloader-status" id="preloader-status-text">CONNECTING TO EDGE SERVER...</p>
+        </div>
+    </div>
+
+    <!-- HEADER NAVBAR -->
+    <header class="navbar">
+        <div class="logo-container">
+            <!-- Company Logo Image -->
+            <img src="Polysacks.png" alt="Polysacks Logo" class="header-logo-img">
+            <div class="brand-text">
+                <span class="brand-title">Polysack Automation</span>
+                <span class="brand-subtitle">Web Operation Cockpit • Rev 2.5</span>
+            </div>
+        </div>
+
+        <div class="nav-metrics">
+            <!-- System Uptime Widget -->
+            <div class="nav-metric-widget">
+                <span class="widget-label">System Uptime</span>
+                <div class="widget-value-wrap">
+                    <span class="pulse-dot green"></span>
+                    <span class="widget-value mono" id="state-uptime">00:00:00</span>
+                </div>
+            </div>
+
+            <!-- System Status Widget -->
+            <div class="nav-metric-widget">
+                <span class="widget-label">System Status</span>
+                <div class="widget-value-wrap">
+                    <span class="status-badge green">ONLINE</span>
+                    <!-- Wi-Fi SVG Icon -->
+                    <svg class="wifi-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M5 12.55a11 11 0 0 1 14.08 0"></path>
+                        <path d="M1.42 9a16 16 0 0 1 21.16 0"></path>
+                        <path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path>
+                        <line x1="12" y1="20" x2="12.01" y2="20"></line>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Calendar & Clock Clock -->
+            <div class="nav-datetime-widget">
+                <div class="datetime-item">
+                    <!-- Calendar Icon -->
+                    <svg class="dt-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                        <line x1="16" y1="2" x2="16" y2="6"></line>
+                        <line x1="8" y1="2" x2="8" y2="6"></line>
+                        <line x1="3" y1="10" x2="21" y2="10"></line>
+                    </svg>
+                    <span id="header-date">24 May 2025</span>
+                </div>
+                <div class="datetime-item">
+                    <!-- Clock Icon -->
+                    <svg class="dt-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <polyline points="12 6 12 12 16 14"></polyline>
+                    </svg>
+                    <span class="mono" id="header-time">10:30:45 AM</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="layout-body">
+        <!-- MAIN DASHBOARD CONTENT -->
+        <main class="main-content">
+            <!-- ROW 1: LIVE FEED & COUNTERS -->
+            <div class="dashboard-row row-top">
+                <!-- Live Camera Feed -->
+                <section class="card camera-card">
+                    <div class="card-header">
+                        <h2 class="card-title">LIVE CAMERA FEED</h2>
+                        <div class="live-indicator-wrap">
+                            <span class="pulse-dot green"></span>
+                            <span class="live-text">Live</span>
+                        </div>
+                    </div>
+                    <div class="video-container">
+                        <div class="video-scanner-line"></div>
+                        <img src="http://localhost:5000/video_feed" alt="Live conveyor stream" class="video-stream"
+                            id="video-stream">
+                        <div class="video-offline hidden" id="video-offline">
+                            <div class="offline-icon">📡</div>
+                            <p>WEBCAM STREAM DOWN</p>
+                            <span>Awaiting local Flask bridge connection...</span>
+                        </div>
+                    </div>
+                    <!-- Camera HUD overlay -->
+                    <div class="camera-hud-overlay">
+                        <div class="hud-item">
+                            <!-- Camera Icon -->
+                            <svg class="hud-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <path d="M23 7a2 2 0 0 0-2.45-1.45L16 7.24v9.52l4.55 1.69A2 2 0 0 0 23 17V7z"></path>
+                                <rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect>
+                            </svg>
+                            <span>Camera 01</span>
+                        </div>
+                        <div class="hud-divider">|</div>
+                        <div class="hud-item">
+                            <span>FPS: <strong id="hud-fps" class="mono">30</strong></span>
+                        </div>
+                        <div class="hud-divider">|</div>
+                        <div class="hud-item">
+                            <span>Resolution: <strong class="mono">1280x720</strong></span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Total Bags Metrics -->
+                <section class="card total-bags-card">
+                    <div class="card-header">
+                        <h2 class="card-title">TOTAL BAGS</h2>
+                    </div>
+                    <div class="counters-grid">
+                        <!-- GOOD BAGS -->
+                        <div class="counter-box good-bags-box">
+                            <div class="counter-label-wrap">
+                                <!-- Sack Icon Green -->
+                                <svg class="counter-icon green" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2">
+                                    <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+                                    <line x1="3" y1="6" x2="21" y2="6"></line>
+                                    <path d="M16 10a4 4 0 0 1-8 0"></path>
+                                </svg>
+                                <span class="counter-box-title">GOOD BAGS</span>
+                            </div>
+                            <span class="counter-value green mono" id="counter-good">1,250</span>
+                            <span class="counter-yield green" id="yield-good">90.7%</span>
+                        </div>
+
+                        <!-- DAMAGED BAGS -->
+                        <div class="counter-box damaged-bags-box">
+                            <div class="counter-label-wrap">
+                                <!-- Sack Icon Red -->
+                                <svg class="counter-icon red" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2">
+                                    <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+                                    <line x1="3" y1="6" x2="21" y2="6"></line>
+                                    <path d="M16 10a4 4 0 0 1-8 0"></path>
+                                </svg>
+                                <span class="counter-box-title">DAMAGED BAGS</span>
+                            </div>
+                            <span class="counter-value red mono" id="counter-damaged">128</span>
+                            <span class="counter-yield red" id="yield-damaged">9.3%</span>
+                        </div>
+
+                        <!-- TOTAL PROCESSED -->
+                        <div class="counter-box total-processed-box">
+                            <div class="counter-label-wrap">
+                                <!-- Sack Icon Blue -->
+                                <svg class="counter-icon blue" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2">
+                                    <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+                                    <line x1="3" y1="6" x2="21" y2="6"></line>
+                                    <path d="M16 10a4 4 0 0 1-8 0"></path>
+                                </svg>
+                                <span class="counter-box-title">TOTAL PROCESSED</span>
+                            </div>
+                            <span class="counter-value blue mono" id="counter-total">1,378</span>
+                            <span class="counter-yield blue">All Time</span>
+                        </div>
+                    </div>
+
+                    <!-- Secondary Telemetry Stats Strip -->
+                    <div class="secondary-stats-strip">
+                        <div class="sec-stat-item">
+                            <!-- Speed Indicator Icon -->
+                            <svg class="sec-stat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <path
+                                    d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83">
+                                </path>
+                            </svg>
+                            <div class="sec-stat-text">
+                                <span class="sec-stat-label">BAGS / MIN</span>
+                                <strong class="sec-stat-value mono" id="val-bags-min">46</strong>
+                            </div>
+                        </div>
+
+                        <div class="sec-stat-item">
+                            <!-- Clock Icon -->
+                            <svg class="sec-stat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <polyline points="12 6 12 12 16 14"></polyline>
+                            </svg>
+                            <div class="sec-stat-text">
+                                <span class="sec-stat-label">AVG CYCLE TIME</span>
+                                <strong class="sec-stat-value mono" id="val-cycle-time">1.32 s</strong>
+                            </div>
+                        </div>
+
+                        <div class="sec-stat-item">
+                            <!-- Efficiency Gauge Icon -->
+                            <svg class="sec-stat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <path
+                                    d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z">
+                                </path>
+                                <line x1="12" y1="9" x2="12" y2="13"></line>
+                                <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                            </svg>
+                            <div class="sec-stat-text">
+                                <span class="sec-stat-label">SYSTEM EFFICIENCY</span>
+                                <strong class="sec-stat-value mono" id="val-efficiency">95.4 %</strong>
+                            </div>
+                        </div>
+
+                        <div class="sec-stat-item">
+                            <!-- Rejection Rate Icon -->
+                            <svg class="sec-stat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <polyline points="23 18 13.5 8.5 8.5 13.5 1 6"></polyline>
+                                <polyline points="17 18 23 18 23 12"></polyline>
+                            </svg>
+                            <div class="sec-stat-text">
+                                <span class="sec-stat-label">REJECTION RATE</span>
+                                <strong class="sec-stat-value mono" id="val-rejection-rate">9.3 %</strong>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- ROW 2: CONTROLS, CLASSIFICATION & GRAPH -->
+            <div class="dashboard-row row-middle">
+                <!-- Quick Controls -->
+                <section class="card controls-card">
+                    <div class="card-header">
+                        <h2 class="card-title">QUICK CONTROLS</h2>
+                    </div>
+                    <div class="quick-controls-deck">
+                        <!-- START -->
+                        <button class="control-deck-btn start" id="btn-run">
+                            <div class="btn-circle-outline">
+                                <!-- Solid Play Icon -->
+                                <svg viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M8 5v14l11-7z"></path>
+                                </svg>
+                            </div>
+                            <span class="deck-btn-title">START</span>
+                            <span class="deck-btn-sub">Start System</span>
+                        </button>
+
+                        <!-- STOP -->
+                        <button class="control-deck-btn stop" id="btn-stop">
+                            <div class="btn-circle-outline">
+                                <!-- Solid Stop Icon -->
+                                <svg viewBox="0 0 24 24" fill="currentColor">
+                                    <rect x="6" y="6" width="12" height="12" rx="1"></rect>
+                                </svg>
+                            </div>
+                            <span class="deck-btn-title">STOP</span>
+                            <span class="deck-btn-sub">Stop System</span>
+                        </button>
+
+                        <!-- RESET -->
+                        <button class="control-deck-btn reset" id="btn-reset-counters">
+                            <div class="btn-circle-outline">
+                                <!-- Circular Reset Icon -->
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                                    stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path>
+                                </svg>
+                            </div>
+                            <span class="deck-btn-title">RESET</span>
+                            <span class="deck-btn-sub">Reset System</span>
+                        </button>
+                    </div>
+                </section>
+
+                <!-- Bags Classification Doughnut -->
+                <section class="card classification-card">
+                    <div class="card-header">
+                        <h2 class="card-title">BAGS CLASSIFICATION</h2>
+                    </div>
+                    <div class="chart-content-wrap">
+                        <div class="doughnut-container">
+                            <canvas id="classification-chart"></canvas>
+                            <div class="doughnut-center-overlay">
+                                <span class="center-value mono" id="doughnut-total-value">1,378</span>
+                                <span class="center-label">Total</span>
+                            </div>
+                        </div>
+                        <div class="chart-legend-list">
+                            <div class="legend-item">
+                                <span class="legend-dot green"></span>
+                                <div class="legend-labels">
+                                    <span class="legend-title">Good Bags</span>
+                                    <strong class="legend-value mono" id="legend-good-val">1,250</strong>
+                                </div>
+                                <span class="legend-percentage green mono" id="legend-good-pct">(90.7%)</span>
+                            </div>
+
+                            <div class="legend-item">
+                                <span class="legend-dot red"></span>
+                                <div class="legend-labels">
+                                    <span class="legend-title">Damaged Bags</span>
+                                    <strong class="legend-value mono" id="legend-damaged-val">128</strong>
+                                </div>
+                                <span class="legend-percentage red mono" id="legend-damaged-pct">(9.3%)</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Prediction History Line Plot -->
+                <section class="card plot-card">
+                    <div class="card-header">
+                        <h2 class="card-title">PREDICTION HISTORY PLOT</h2>
+                        <div class="plot-legend-labels">
+                            <div class="plot-legend-item">
+                                <span class="legend-line-dot green"></span>
+                                <span>Good Bags</span>
+                            </div>
+                            <div class="plot-legend-item">
+                                <span class="legend-line-dot red"></span>
+                                <span>Damaged Bags</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="plot-canvas-wrap">
+                        <canvas id="production-chart"></canvas>
+                    </div>
+                </section>
+            </div>
+
+            <!-- ROW 3: SYSTEM PERFORMANCE STATUS -->
+            <div class="system-status-section-header">
+                <h2>SYSTEM PERFORMANCE STATUS</h2>
+            </div>
+            <div class="dashboard-row row-bottom">
+                <!-- AI Model Status -->
+                <div class="card status-widget-card">
+                    <div class="widget-icon-box blue">
+                        <!-- AI Chip Icon -->
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="4" y="4" width="16" height="16" rx="2" ry="2"></rect>
+                            <rect x="9" y="9" width="6" height="6"></rect>
+                            <line x1="9" y1="1" x2="9" y2="4"></line>
+                            <line x1="15" y1="1" x2="15" y2="4"></line>
+                            <line x1="9" y1="20" x2="9" y2="23"></line>
+                            <line x1="15" y1="20" x2="15" y2="23"></line>
+                            <line x1="20" y1="9" x2="23" y2="9"></line>
+                            <line x1="20" y1="15" x2="23" y2="15"></line>
+                            <line x1="1" y1="9" x2="4" y2="9"></line>
+                            <line x1="1" y1="15" x2="4" y2="15"></line>
+                        </svg>
+                    </div>
+                    <div class="widget-details-box">
+                        <span class="status-widget-label">AI MODEL</span>
+                        <strong class="status-widget-value" id="state-model">CustomBagNet</strong>
+                    </div>
+                    <span class="performance-badge green">NORMAL</span>
+                </div>
+
+                <!-- Temperature Status -->
+                <div class="card status-widget-card">
+                    <div class="widget-icon-box orange">
+                        <!-- Thermometer Icon -->
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"></path>
+                        </svg>
+                    </div>
+                    <div class="widget-details-box">
+                        <span class="status-widget-label">TEMPERATURE</span>
+                        <strong class="status-widget-value" id="hud-temp-val">43 °C</strong>
+                    </div>
+                    <span class="performance-badge green">NORMAL</span>
+                </div>
+
+                <!-- Machine State Status -->
+                <div class="card status-widget-card">
+                    <div class="widget-icon-box green">
+                        <!-- Heartbeat Activity Icon -->
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+                        </svg>
+                    </div>
+                    <div class="widget-details-box">
+                        <span class="status-widget-label">MACHINE STATE</span>
+                        <strong class="status-widget-value" id="state-machine">NORMAL</strong>
+                    </div>
+                    <span class="performance-badge green">NORMAL</span>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- HMI FOOTER NAVBAR -->
+    <footer class="dashboard-footer">
+        <div class="footer-left">
+            <span>Rathna Polysack Automation System</span>
+            <span class="footer-dot">•</span>
+            <span>Legal</span>
+            <span class="footer-dot">•</span>
+            <span>Edge Development</span>
+        </div>
+        <div class="footer-right">
+            <span>Developed by Nelanka Handapangoda 😎</span>
+        </div>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
